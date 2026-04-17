@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lenguajes Formales</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2a5298;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1e3c72;
+        }
+
+        #mensaje {
+            font-size: 14px;
+            margin: 10px 0;
+            color: #007bff;
+        }
+
+        .resultado {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+        }
+
+        td, th {
+            padding: 8px;
+            text-align: center;
+        }
+
+        ul {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+
+    <script>
+        function cambiarFormulario() {
+            let op = document.getElementById("operacion").value;
+
+            let inputs = document.querySelectorAll("input");
+            inputs.forEach(i => {
+                i.disabled = true;
+                i.value = "";
+            });
+
+            document.getElementById("mensaje").innerText = "";
+
+            if (op === "generar") {
+                activar(["alfabeto", "n"]);
+                setMensaje("Ingrese alfabeto (a,b) y número de iteraciones");
+            }
+
+            if (op === "pertenece") {
+                activar(["cadena", "lenguaje"]);
+                setMensaje("Ingrese cadena y lenguaje");
+            }
+
+            if (op === "union" || op === "concat") {
+                activar(["L1", "L2"]);
+                setMensaje("Ingrese dos lenguajes");
+            }
+
+            if (op === "kleene" || op === "kleene_plus") {
+                activar(["lenguaje", "n"]);
+                setMensaje("Ingrese lenguaje y número de iteraciones");
+            }
+
+            if (op === "crecimiento") {
+                activar(["lenguaje"]);
+                setMensaje("Ingrese lenguaje para analizar crecimiento");
+            }
+        }
+
+        function activar(ids) {
+            ids.forEach(id => {
+                document.getElementById(id).disabled = false;
+            });
+        }
+
+        function setMensaje(texto) {
+            document.getElementById("mensaje").innerText = texto;
+        }
+    </script>
+</head>
+
+<body onload="cambiarFormulario()">
+
+<div class="container">
+
+    <h1>Lenguajes Formales</h1>
+
+    <form method="POST">
+
+        <label>Operación:</label>
+        <select name="operacion" id="operacion" onchange="cambiarFormulario()">
+            <option value="generar">Generar Cadenas</option>
+            <option value="pertenece">Pertenencia</option>
+            <option value="union">Unión</option>
+            <option value="concat">Concatenación</option>
+            <option value="kleene">Kleene Star</option>
+            <option value="kleene_plus">Kleene Plus</option>
+            <option value="crecimiento">Crecimiento</option>
+        </select>
+
+        <p id="mensaje"></p>
+
+        <input type="text" id="alfabeto" name="alfabeto" placeholder="Alfabeto (a,b)">
+        <input type="number" id="n" name="n" placeholder="Iteraciones">
+
+        <input type="text" id="cadena" name="cadena" placeholder="Cadena">
+        <input type="text" id="lenguaje" name="lenguaje" placeholder="Lenguaje (a,ab)">
+
+        <input type="text" id="L1" name="L1" placeholder="Lenguaje 1">
+        <input type="text" id="L2" name="L2" placeholder="Lenguaje 2">
+
+        <button type="submit">Generar / Probar</button>
+
+    </form>
+
+    <div class="resultado">
+        <h2>Resultado:</h2>
+
+        {% if resultado %}
+
+            {% if resultado.tipo == "lista" %}
+                <p><strong>{{ resultado.cantidad }} cadenas generadas</strong></p>
+                <ul>
+                    {% for r in resultado.datos %}
+                        <li>{{ r }}</li>
+                    {% endfor %}
+                </ul>
+
+            {% elif resultado[0] is mapping %}
+                <table>
+                    <tr>
+                        <th>Iteración</th>
+                        <th>Cantidad</th>
+                    </tr>
+                    {% for r in resultado %}
+                    <tr>
+                        <td>{{ r.iteracion }}</td>
+                        <td>{{ r.cantidad }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+            {% else %}
+                <p>{{ resultado }}</p>
+            {% endif %}
+
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>
